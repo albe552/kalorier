@@ -374,7 +374,13 @@ function goalNote() {
   const total = Math.round(MACROS.reduce((a, m) => a + g[m.k] * m.kcal, 0)), diff = total - Math.round(g.kcal);
   $('goalNote').innerHTML = `Dine makroer svarer til <strong>${fmt(total)} kcal</strong> (${diff === 0 ? 'præcis dit mål' : fmt(Math.abs(diff)) + (diff > 0 ? ' kcal over dit mål' : ' kcal under dit mål')}).`;
 }
-$('goals').oninput = goalNote;
+/* Makroer styrer kaloriemålet. Kalorier kan stadig rettes direkte bagefter */
+$('goals').oninput = (e) => {
+  const g = readGoals();
+  if (e.target.id !== 'g-kcal' && MACROS.every((m) => !Number.isNaN(g[m.k])))
+    $('g-kcal').value = Math.round(MACROS.reduce((a, m) => a + g[m.k] * m.kcal, 0));
+  goalNote();
+};
 $('goals').onsubmit = (e) => {
   e.preventDefault();
   if ($('saveGoals').disabled) return;
